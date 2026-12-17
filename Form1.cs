@@ -5,6 +5,7 @@ using System.Data;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Principal;
@@ -41,6 +42,62 @@ namespace Windodifier
             else
             {
                 pictureBox1.Image = null;
+            }
+        }
+
+        private void PromptToApplyTheme(string modPath)
+        {
+            string themePath;
+            try
+            {
+                themePath = Directory.GetFiles(modPath, "*.theme", SearchOption.AllDirectories)
+                    .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
+                    .FirstOrDefault();
+            }
+            catch (IOException ex)
+            {
+                MessageBox.Show("Theme files could not be searched. " + ex.Message, "Theme Search Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                MessageBox.Show("Theme files could not be searched. " + ex.Message, "Theme Search Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            catch (System.Security.SecurityException ex)
+            {
+                MessageBox.Show("Theme files could not be searched. " + ex.Message, "Theme Search Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (themePath == null)
+                return;
+
+            DialogResult result = MessageBox.Show(
+                "A theme file was found:\r\n" + themePath + "\r\n\r\nWould you like to apply it?",
+                "Theme Found", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (result != DialogResult.Yes)
+                return;
+
+            try
+            {
+                Process.Start(new ProcessStartInfo(themePath) { UseShellExecute = true });
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                MessageBox.Show("The theme could not be applied. " + ex.Message, "Theme Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (InvalidOperationException ex)
+            {
+                MessageBox.Show("The theme could not be applied. " + ex.Message, "Theme Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (IOException ex)
+            {
+                MessageBox.Show("The theme could not be applied. " + ex.Message, "Theme Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                MessageBox.Show("The theme could not be applied. " + ex.Message, "Theme Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -413,6 +470,7 @@ namespace Windodifier
                     modPath = folderBrowserDialog.SelectedPath;
                     GetModName(modPath);
                     GetModImage(modPath);
+                    PromptToApplyTheme(modPath);
                 }
             }
         }
